@@ -246,12 +246,11 @@ if (!(Test-Path $script:Log)) {
                 <DockPanel LastChildFill="True" Margin="5,0">
                     <TextBlock Text="CHAT" Foreground="#8FC9FF" FontWeight="Bold" FontSize="10"
                                VerticalAlignment="Center" Margin="3,0"/>
-                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                        <Button x:Name="RestoreButton" Content="↕" FontFamily="Segoe UI Symbol" FontSize="16" ToolTip="Restore" Width="30" Background="Transparent" Foreground="#8FC9FF" BorderThickness="0"/>
-                        <Button x:Name="BiggerButton" Content="A+" FontFamily="Segoe UI" FontSize="13" ToolTip="Bigger" Width="32" Background="Transparent" Foreground="White" BorderThickness="0" FontWeight="Bold"/>
-                        <Button x:Name="SmallerButton" Content="A-" FontFamily="Segoe UI" FontSize="13" ToolTip="Smaller" Width="32" Background="Transparent" Foreground="White" BorderThickness="0" FontWeight="Bold"/>
-                        <Button x:Name="HideButton" Content="×" FontFamily="Segoe UI Symbol" FontSize="19" ToolTip="Hide (F1)" Width="30" Background="Transparent" Foreground="#FF8888" BorderThickness="0"/>
-                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+    <Button x:Name="BiggerButton" Content="A+" FontFamily="Arial" FontSize="13" ToolTip="Bigger" Width="34" Background="Transparent" Foreground="White" BorderThickness="0" FontWeight="Bold"/>
+    <Button x:Name="SmallerButton" Content="A-" FontFamily="Arial" FontSize="13" ToolTip="Smaller" Width="34" Background="Transparent" Foreground="White" BorderThickness="0" FontWeight="Bold"/>
+    <Button x:Name="HideButton" Content="X" FontFamily="Arial" FontSize="15" ToolTip="Hide (F1)" Width="30" Background="Transparent" Foreground="#FF8888" BorderThickness="0" FontWeight="Bold"/>
+</StackPanel>
                 </DockPanel>
             </Border>
             <RichTextBox x:Name="ChatText" Grid.Row="1" Margin="7,4" Background="Transparent"
@@ -277,7 +276,6 @@ try {
 $script:ChatText    = $script:Window.FindName("ChatText")
 $script:ChatRow     = $script:Window.FindName("ChatRow")
 $script:ChatInput   = $script:Window.FindName("ChatInput")
-$restoreButton      = $script:Window.FindName("RestoreButton")
 $biggerButton       = $script:Window.FindName("BiggerButton")
 $smallerButton      = $script:Window.FindName("SmallerButton")
 $hideButton         = $script:Window.FindName("HideButton")
@@ -472,7 +470,6 @@ function Update-ChatDisplay {
 }
 
 # ---------- Buttons ----------
-$restoreButton.Add_Click({ Restore-Overlay })
 $biggerButton.Add_Click({
     if ($script:TextSize -lt $script:MaxTextSize) {
         $script:TextSize = [Math]::Min($script:MaxTextSize, $script:TextSize + 1)
