@@ -242,15 +242,15 @@ if (!(Test-Path $script:Log)) {
                 <RowDefinition x:Name="ChatRow" Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <Border Grid.Row="0" Background="#F0273445" CornerRadius="5,5,0,0">
+            <Border Grid.Row="0" Background="#F0273445" CornerRadius="5,5,0,0" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
                 <DockPanel LastChildFill="True" Margin="5,0">
                     <TextBlock Text="CHAT" Foreground="#8FC9FF" FontWeight="Bold" FontSize="10"
                                VerticalAlignment="Center" Margin="3,0"/>
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                        <Button x:Name="RestoreButton" Content="↕" ToolTip="Restore" Width="30" Background="Transparent" Foreground="#8FC9FF" BorderThickness="0" FontSize="17"/>
-                        <Button x:Name="BiggerButton" Content="A+" ToolTip="Bigger" Width="32" Background="Transparent" Foreground="White" BorderThickness="0" FontWeight="Bold"/>
-                        <Button x:Name="SmallerButton" Content="A−" ToolTip="Smaller" Width="32" Background="Transparent" Foreground="White" BorderThickness="0" FontWeight="Bold"/>
-                        <Button x:Name="HideButton" Content="×" ToolTip="Hide (F1)" Width="30" Background="Transparent" Foreground="#FF8888" BorderThickness="0" FontSize="19"/>
+                        <Button x:Name="RestoreButton" Content="↕" FontFamily="Segoe UI Symbol" FontSize="16" ToolTip="Restore" Width="30" Background="Transparent" Foreground="#8FC9FF" BorderThickness="0"/>
+                        <Button x:Name="BiggerButton" Content="A+" FontFamily="Segoe UI" FontSize="13" ToolTip="Bigger" Width="32" Background="Transparent" Foreground="White" BorderThickness="0" FontWeight="Bold"/>
+                        <Button x:Name="SmallerButton" Content="A-" FontFamily="Segoe UI" FontSize="13" ToolTip="Smaller" Width="32" Background="Transparent" Foreground="White" BorderThickness="0" FontWeight="Bold"/>
+                        <Button x:Name="HideButton" Content="×" FontFamily="Segoe UI Symbol" FontSize="19" ToolTip="Hide (F1)" Width="30" Background="Transparent" Foreground="#FF8888" BorderThickness="0"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
