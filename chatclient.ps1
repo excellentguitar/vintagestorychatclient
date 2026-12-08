@@ -76,29 +76,68 @@ $script:ColourFile = "$env:APPDATA\VintageStoryChat\player-colours.json"
 $script:Outbox     = "$env:APPDATA\VintageStoryChat\outbox.txt"
 
 # Desired physical-pixel geometry (what you measured)
-# --- geometry: load config.json if present, else safe defaults ---
-$script:DesiredPhysWidth  = 914
-$script:DesiredPhysHeight = 1312
-$script:DesiredPhysLeft   = 72
-$script:DesiredPhysTop    = 20
-$script:StubPhys          = 64
-
+# --- geometry: auto-detect on first run, load config otherwise ---
 $cfgPath = Join-Path $env:APPDATA 'VintageStoryChat\config.json'
-if (Test-Path $cfgPath) {
-    try {
-        $cfg = Get-Content -LiteralPath $cfgPath -Raw | ConvertFrom-Json
-        if ($cfg.desiredPhysWidth)  { $script:DesiredPhysWidth  = [int]$cfg.desiredPhysWidth }
-        if ($cfg.desiredPhysHeight) { $script:DesiredPhysHeight = [int]$cfg.desiredPhysHeight }
-        if ($null -ne $cfg.desiredPhysLeft) { $script:DesiredPhysLeft = [int]$cfg.desiredPhysLeft }
-        if ($null -ne $cfg.desiredPhysTop)  { $script:DesiredPhysTop  = [int]$cfg.desiredPhysTop }
-        if ($cfg.stubPhys)          { $script:StubPhys          = [int]$cfg.stubPhys }
-        Write-Host ("[geom] config: {0}x{1} @ {2},{3}" -f $script:DesiredPhysWidth,$script:DesiredPhysHeight,$script:DesiredPhysLeft,$script:DesiredPhysTop)
-    } catch {
-        Write-Warning "config.json unreadable, using defaults: $($_.Exception.Message)"
+
+if (-not ("ScreenInfo2" -as [type])) {
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public static class ScreenInfo2 {
+    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] public static extern int GetSystemMetrics(int n);
+    [DllImport("user32.dll")] public static extern IntPtr GetDC(IntPtr h);
+    [DllImport("gdi32.dll")]  public static extern int GetDeviceCaps(IntPtr hdc, int idx);
+    [DllImport("user32.dll")] public static extern int ReleaseDC(IntPtr h, IntPtr dc);
+    public const int SM_CXSCREEN = 0;
+    public const int SM_CYSCREEN = 1;
+    public const int LOGPIXELSX  = 88;
+    public static double DpiScale() {
+        IntPtr dc = GetDC(IntPtr.Zero);
+        int dpi = GetDeviceCaps(dc, LOGPIXELSX);
+        ReleaseDC(IntPtr.Zero, dc);
+        return dpi / 96.0;
     }
-} else {
-    Write-Host "[geom] no config.json; using built-in defaults (run setup.ps1 to tune)"
 }
+"@
+}
+
+function New-GeometryConfig {
+    [ScreenInfo2]::SetProcessDPIAware() | Out-Null
+    $w = [ScreenInfo2]::GetSystemMetrics([ScreenInfo2]::SM_CXSCREEN)
+    $h = [ScreenInfo2]::GetSystemMetrics([ScreenInfo2]::SM_CYSCREEN)
+    $scale = [ScreenInfo2]::DpiScale()
+    $c = [ordered]@{
+        desiredPhysWidth  = [int]($w * 0.27)
+        desiredPhysHeight = [int]($h * 0.86)
+        desiredPhysLeft   = [int]($w * 0.01)
+        desiredPhysTop    = [int]($h * 0.02)
+        stubPhys          = [int][Math]::Max(48, [int]($h * 0.05))
+        detectedScreenW   = $w
+        detectedScreenH   = $h
+        dpiScale          = $scale
+    }
+    $dir = Split-Path $cfgPath
+    if (!(Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    $c | ConvertTo-Json | Set-Content -LiteralPath $cfgPath -Encoding UTF8
+    return $c
+}
+
+$cfg = $null
+if (Test-Path $cfgPath) {
+    try { $cfg = Get-Content -LiteralPath $cfgPath -Raw | ConvertFrom-Json } catch {}
+}
+if (-not $cfg) {
+    Write-Host "[geom] first run - detecting screen and writing config"
+    $cfg = New-GeometryConfig
+}
+
+$script:DesiredPhysWidth  = [int]$cfg.desiredPhysWidth
+$script:DesiredPhysHeight = [int]$cfg.desiredPhysHeight
+$script:DesiredPhysLeft   = [int]$cfg.desiredPhysLeft
+$script:DesiredPhysTop    = [int]$cfg.desiredPhysTop
+$script:StubPhys          = [int]$cfg.stubPhys
+Write-Host ("[geom] {0}x{1} @ {2},{3}" -f $script:DesiredPhysWidth,$script:DesiredPhysHeight,$script:DesiredPhysLeft,$script:DesiredPhysTop)
 
 $script:TextSize        = 12
 $script:MinTextSize     = 9
