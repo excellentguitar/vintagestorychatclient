@@ -7,3 +7,4 @@
 .vscode/
 Thumbs.db
 *.log
+*.bak

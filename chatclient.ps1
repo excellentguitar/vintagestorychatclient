@@ -76,11 +76,29 @@ $script:ColourFile = "$env:APPDATA\VintageStoryChat\player-colours.json"
 $script:Outbox     = "$env:APPDATA\VintageStoryChat\outbox.txt"
 
 # Desired physical-pixel geometry (what you measured)
+# --- geometry: load config.json if present, else safe defaults ---
 $script:DesiredPhysWidth  = 914
 $script:DesiredPhysHeight = 1312
 $script:DesiredPhysLeft   = 72
 $script:DesiredPhysTop    = 20
 $script:StubPhys          = 64
+
+$cfgPath = Join-Path $env:APPDATA 'VintageStoryChat\config.json'
+if (Test-Path $cfgPath) {
+    try {
+        $cfg = Get-Content -LiteralPath $cfgPath -Raw | ConvertFrom-Json
+        if ($cfg.desiredPhysWidth)  { $script:DesiredPhysWidth  = [int]$cfg.desiredPhysWidth }
+        if ($cfg.desiredPhysHeight) { $script:DesiredPhysHeight = [int]$cfg.desiredPhysHeight }
+        if ($null -ne $cfg.desiredPhysLeft) { $script:DesiredPhysLeft = [int]$cfg.desiredPhysLeft }
+        if ($null -ne $cfg.desiredPhysTop)  { $script:DesiredPhysTop  = [int]$cfg.desiredPhysTop }
+        if ($cfg.stubPhys)          { $script:StubPhys          = [int]$cfg.stubPhys }
+        Write-Host ("[geom] config: {0}x{1} @ {2},{3}" -f $script:DesiredPhysWidth,$script:DesiredPhysHeight,$script:DesiredPhysLeft,$script:DesiredPhysTop)
+    } catch {
+        Write-Warning "config.json unreadable, using defaults: $($_.Exception.Message)"
+    }
+} else {
+    Write-Host "[geom] no config.json; using built-in defaults (run setup.ps1 to tune)"
+}
 
 $script:TextSize        = 12
 $script:MinTextSize     = 9
