@@ -1,0 +1,9 @@
+# local overrides / secrets
+*.token
+.env
+.git-credentials
+
+# editor / OS noise
+.vscode/
+Thumbs.db
+*.log
